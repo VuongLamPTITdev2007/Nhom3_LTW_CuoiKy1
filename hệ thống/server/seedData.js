@@ -93,7 +93,7 @@ const HANOI_DOCTORS = [
     experienceYears: 30,
     averageRating: 4.8,
     reviewCount: 132,
-    avatar: 'https://images.unsplash.com/photo-1594824813572-98e841753947?auto=format&fit=crop&w=350&q=80',
+    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=350&q=80',
     bio: 'Chuyên gia đầu ngành về nội thần kinh. Chuyên khám chữa chứng đau nửa đầu, mất ngủ kéo dài, Parkinson, rối loạn tiền đình và thoái hóa hệ thần kinh trung ương.',
     workingDays: [1, 3, 5, 7]
   },
@@ -138,7 +138,7 @@ const HANOI_DOCTORS = [
     experienceYears: 26,
     averageRating: 4.8,
     reviewCount: 110,
-    avatar: 'https://images.unsplash.com/photo-1594824813572-98e841753947?auto=format&fit=crop&w=350&q=80',
+    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=350&q=80',
     bio: 'Phó Chủ tịch Hội Hô hấp Việt Nam, Phó Giám đốc Trung tâm Hô hấp BV Bạch Mai. Chuyên gia điều trị hen phế quản, COPD, giãn phế quản và bệnh phổi mô kẽ.',
     workingDays: [1, 3, 5]
   }

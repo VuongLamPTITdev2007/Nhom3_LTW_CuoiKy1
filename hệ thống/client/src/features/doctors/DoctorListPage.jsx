@@ -100,7 +100,7 @@ const HANOI_FALLBACK_DOCTORS = [
     userId: {
       fullName: 'PGS.TS.BS. Nguyễn Văn Liệu',
       email: 'vanlieu.nguyen@medcare.vn',
-      avatar: 'https://images.unsplash.com/photo-1594824813572-98e841753947?auto=format&fit=crop&w=350&q=80'
+      avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=350&q=80'
     },
     specialtyId: { name: 'Thần kinh' },
     bio: 'Chuyên gia đầu ngành nội thần kinh. Chuyên khám chữa chứng đau nửa đầu, mất ngủ, rối loạn tiền đình và đột quỵ.'
@@ -148,7 +148,7 @@ const HANOI_FALLBACK_DOCTORS = [
     userId: {
       fullName: 'PGS.TS.BS. Chu Thị Hạnh',
       email: 'thihanh.chu@medcare.vn',
-      avatar: 'https://images.unsplash.com/photo-1594824813572-98e841753947?auto=format&fit=crop&w=350&q=80'
+      avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=350&q=80'
     },
     specialtyId: { name: 'Hô hấp - Phổi' },
     bio: 'Phó Chủ tịch Hội Hô hấp VN, Phó GĐ Trung tâm Hô hấp BV Bạch Mai. Chuyên trị hen phế quản, COPD và viêm phổi.'
