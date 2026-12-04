@@ -56,7 +56,7 @@ export const getNavItemsForRole = (role, isAuthenticated) => {
       { to: '/examination', label: 'Bàn khám bệnh', icon: Activity },
       { to: '/pharmacy', label: 'Kê đơn & Dược', icon: Pill },
       { to: '/community', label: 'Hỏi đáp y khoa', icon: MessageSquare },
-      { to: '/doctors', label: 'Danh bạ Bác sĩ', icon: Stethoscope }
+      { to: '/doctors', label: 'Bác sĩ', icon: Stethoscope }
     ];
   }
 
@@ -65,17 +65,17 @@ export const getNavItemsForRole = (role, isAuthenticated) => {
       { to: '/', label: 'Tổng quan', icon: Home, end: true },
       { to: '/pharmacy', label: 'Kho dược & Cấp phát', icon: Pill },
       { to: '/community', label: 'Hỏi đáp y khoa', icon: MessageSquare },
-      { to: '/doctors', label: 'Danh bạ Bác sĩ', icon: Stethoscope }
+      { to: '/doctors', label: 'Bác sĩ', icon: Stethoscope }
     ];
   }
 
   if (role === 'admin') {
     return [
       { to: '/', label: 'Tổng quan', icon: Home, end: true },
-      { to: '/admin', label: 'Quản trị & Báo cáo', icon: Shield },
-      { to: '/examination', label: 'Bàn khám bệnh', icon: Activity },
+      { to: '/admin', label: 'Quản trị', icon: Shield },
+      { to: '/examination', label: 'Khám bệnh', icon: Activity },
       { to: '/pharmacy', label: 'Kho dược', icon: Pill },
-      { to: '/doctors', label: 'Đội ngũ Bác sĩ', icon: Stethoscope },
+      { to: '/doctors', label: 'Bác sĩ', icon: Stethoscope },
       { to: '/community', label: 'Hỏi đáp', icon: MessageSquare }
     ];
   }
