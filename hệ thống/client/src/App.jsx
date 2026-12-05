@@ -35,7 +35,7 @@ const ClinicFooter = () => {
     <footer className="mt-16 border-t border-stone-200 dark:border-slate-800 bg-white dark:bg-[#111918] print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
-          {/* Brand Column */}
+          
           <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center space-x-2.5">
               <svg viewBox="0 0 36 36" className="w-8 h-8 shrink-0" aria-hidden="true">
@@ -60,7 +60,7 @@ const ClinicFooter = () => {
             </div>
           </div>
 
-          {/* Specialties Column */}
+          
           <div className="lg:col-span-3 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-stone-900 dark:text-slate-200">
               Chuyên khoa mũi nhọn
@@ -79,7 +79,7 @@ const ClinicFooter = () => {
             </ul>
           </div>
 
-          {/* Role-Aware Quick Access Column */}
+          
           <div className="lg:col-span-2 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-stone-900 dark:text-slate-200">
               Truy cập nhanh
@@ -108,7 +108,7 @@ const ClinicFooter = () => {
             </ul>
           </div>
 
-          {/* Contact & Hours Column */}
+          
           <div className="lg:col-span-3 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-stone-900 dark:text-slate-200">
               Liên hệ &amp; Giờ tiếp nhận
@@ -116,11 +116,11 @@ const ClinicFooter = () => {
             <ul className="space-y-2.5 text-xs text-stone-600 dark:text-slate-400">
               <li className="flex items-start">
                 <MapPin className="w-3.5 h-3.5 mr-2 mt-0.5 text-primary-700 dark:text-primary-400 shrink-0" />
-                <span>Số 1 Tôn Thất Tùng, Phường Kim Liên, Quận Đống Đa, TP. Hà Nội</span>
+                <span>Số 300 Kim Mã, phường Giảng Võ, Hà Nội </span>
               </li>
               <li className="flex items-center">
                 <Phone className="w-3.5 h-3.5 mr-2 text-primary-700 dark:text-primary-400 shrink-0" />
-                <span>Hotline đặt lịch: <strong className="text-stone-800 dark:text-slate-200">1900 6886</strong></span>
+                <span>Hotline đặt lịch: <strong className="text-stone-800 dark:text-slate-200">6677 1508</strong></span>
               </li>
               <li className="flex items-center">
                 <Mail className="w-3.5 h-3.5 mr-2 text-primary-700 dark:text-primary-400 shrink-0" />
@@ -168,37 +168,37 @@ const App = () => {
   return (
     <Routes>
       <Route path="/" element={<MainLayout />}>
-        {/* Trang công khai & Bệnh nhân */}
+        
         <Route index element={<HomePage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
 
-        {/* Danh bạ bác sĩ & Hồ sơ chuyên gia */}
+        
         <Route path="doctors" element={<DoctorListPage />} />
         <Route path="doctors/:id" element={<DoctorDetailPage />} />
 
-        {/* Đặt lịch khám trực tuyến */}
+        
         <Route path="booking" element={<BookingPage />} />
 
-        {/* Cổng chuyên môn Bác sĩ */}
+        
         <Route element={<ProtectedRoute allowedRoles={['doctor', 'admin']} />}>
           <Route path="examination" element={<DoctorWorkspacePage />} />
         </Route>
 
-        {/* Kho dược & Kê đơn thuốc */}
+        
         <Route element={<ProtectedRoute allowedRoles={['doctor', 'pharmacist', 'admin']} />}>
           <Route path="pharmacy" element={<PharmacyInventoryPage />} />
         </Route>
 
-        {/* Hỏi đáp y khoa & Đánh giá */}
+        
         <Route path="community" element={<QnAPage />} />
 
-        {/* Cổng quản trị & Thống kê vận hành */}
+        
         <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
           <Route path="admin" element={<AdminDashboardPage />} />
         </Route>
 
-        {/* Trang không tìm thấy */}
+        
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
