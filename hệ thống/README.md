@@ -39,7 +39,7 @@ Tạo file `server/.env` dựa trên `server/.env.example`:
 PORT=5000
 NODE_ENV=development
 MONGO_URI=mongodb://127.0.0.1:27017/medcare_db
-JWT_SECRET=medcare_super_secret_jwt_key_2026
+JWT_SECRET=change_me_to_a_strong_random_jwt_secret
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
 OPENROUTER_API_KEY=

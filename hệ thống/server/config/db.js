@@ -1,11 +1,24 @@
 const dns = require('node:dns');
 const mongoose = require('mongoose');
+const Appointment = require('../models/Appointment');
+const { ensureSafeAppointmentIndex } = require('../services/slotPolicy');
 
 const FALLBACK_DNS_SERVERS = ['8.8.8.8', '1.1.1.1'];
 
 const isSrvDnsError = (error) =>
   /querySrv/i.test(error?.message || '') ||
   ['ECONNREFUSED', 'ETIMEOUT', 'EREFUSED'].includes(error?.code);
+
+const syncAppointmentIndexes = async () => {
+  try {
+    const created = await ensureSafeAppointmentIndex(Appointment);
+    if (created) {
+      console.log('[MongoDB] Đã khởi tạo chỉ mục đặt lịch chống trùng ca unique_active_doctor_slot.');
+    }
+  } catch (indexError) {
+    console.warn(`[MongoDB] Cảnh báo: Không thể đồng bộ chỉ mục đặt lịch (${indexError.message}).`);
+  }
+};
 
 const connectDB = async () => {
   const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/medcare_db';
@@ -14,6 +27,7 @@ const connectDB = async () => {
   try {
     const conn = await mongoose.connect(mongoUri, connectOptions);
     console.log(`[MongoDB] Kết nối CSDL thành công tới: ${conn.connection.host}`);
+    await syncAppointmentIndexes();
   } catch (error) {
     if (mongoUri.startsWith('mongodb+srv://') && isSrvDnsError(error)) {
       try {
@@ -21,6 +35,7 @@ const connectDB = async () => {
         dns.setServers(FALLBACK_DNS_SERVERS);
         const conn = await mongoose.connect(mongoUri, connectOptions);
         console.log(`[MongoDB] Kết nối CSDL thành công tới: ${conn.connection.host}`);
+        await syncAppointmentIndexes();
         return;
       } catch (retryError) {
         console.warn(`[MongoDB] Cảnh báo: Chưa kết nối được MongoDB (${retryError.message}).`);

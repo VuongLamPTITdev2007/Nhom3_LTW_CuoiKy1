@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { getJwtSecret } = require('../config/jwt');
 
 
 const verifyToken = async (req, res, next) => {
@@ -11,10 +12,17 @@ const verifyToken = async (req, res, next) => {
     });
   }
 
+  let jwtSecret;
+  try {
+    jwtSecret = getJwtSecret();
+  } catch (error) {
+    return next(error);
+  }
+
   const token = authHeader.split(' ')[1];
   let decoded;
   try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET || 'medcare_super_secret_jwt_key_2026_vibecoding');
+    decoded = jwt.verify(token, jwtSecret);
   } catch (error) {
     return res.status(401).json({
       success: false,
@@ -61,12 +69,16 @@ const optionalVerifyToken = async (req, res, next) => {
     return next();
   }
 
+  let jwtSecret;
+  try {
+    jwtSecret = getJwtSecret();
+  } catch (error) {
+    return next(error);
+  }
+
   const token = authHeader.split(' ')[1];
   try {
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET || 'medcare_super_secret_jwt_key_2026_vibecoding'
-    );
+    const decoded = jwt.verify(token, jwtSecret);
     const user = await User.findById(decoded.id).select('role email fullName isActive');
     req.user = user && user.isActive !== false
       ? {

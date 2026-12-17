@@ -23,11 +23,45 @@ const indexOptions = {
   partialFilterExpression: { status: { $in: ACTIVE_STATUSES } }
 };
 
+const isSafeIndex = (index) =>
+  index.name === INDEX_NAME &&
+  index.unique === true &&
+  JSON.stringify(index.key) === JSON.stringify({ doctorId: 1, date: 1, timeSlot: 1 }) &&
+  JSON.stringify(index.partialFilterExpression?.status?.$in) === JSON.stringify(ACTIVE_STATUSES);
+
+const ensureSafeAppointmentIndex = async (AppointmentModel) => {
+  let indexes = [];
+  try {
+    indexes = await AppointmentModel.collection.indexes();
+  } catch (error) {
+    if (error?.code !== 26 && error?.codeName !== 'NamespaceNotFound') {
+      throw error;
+    }
+  }
+
+  if (indexes.some(isSafeIndex)) {
+    return false;
+  }
+
+  const sameNameIndex = indexes.find((idx) => idx.name === INDEX_NAME);
+  if (sameNameIndex) {
+    await AppointmentModel.collection.dropIndex(INDEX_NAME);
+  }
+
+  await AppointmentModel.collection.createIndex(
+    { doctorId: 1, date: 1, timeSlot: 1 },
+    indexOptions
+  );
+  return true;
+};
+
 module.exports = {
   ACTIVE_STATUSES,
   INDEX_NAME,
   normalizeSlot,
   validSlot,
   validDate,
-  indexOptions
+  indexOptions,
+  isSafeIndex,
+  ensureSafeAppointmentIndex
 };

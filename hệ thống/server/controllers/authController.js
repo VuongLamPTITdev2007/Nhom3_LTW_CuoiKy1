@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { getJwtSecret } = require('../config/jwt');
 
 
 exports.register = async (req, res, next) => {
@@ -39,7 +40,7 @@ exports.register = async (req, res, next) => {
 
     const token = jwt.sign(
       { id: user._id, email: user.email, role: user.role, fullName: user.fullName },
-      process.env.JWT_SECRET || 'medcare_super_secret_jwt_key_2026_vibecoding',
+      getJwtSecret(),
       { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
     );
 
@@ -98,7 +99,7 @@ exports.login = async (req, res, next) => {
 
     const token = jwt.sign(
       { id: user._id, email: user.email, role: user.role, fullName: user.fullName },
-      process.env.JWT_SECRET || 'medcare_super_secret_jwt_key_2026_vibecoding',
+      getJwtSecret(),
       { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
     );
 

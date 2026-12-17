@@ -5,6 +5,8 @@ const User = require('./models/User');
 const Specialty = require('./models/Specialty');
 const DoctorProfile = require('./models/DoctorProfile');
 const Review = require('./models/Review');
+const Appointment = require('./models/Appointment');
+const { ensureSafeAppointmentIndex } = require('./services/slotPolicy');
 
 dotenv.config();
 
@@ -202,6 +204,7 @@ const seedDB = async () => {
       });
     }
 
+    await ensureSafeAppointmentIndex(Appointment);
     console.log('Successfully seeded 8 top-tier Hanoi Doctors into MongoDB!');
     process.exit(0);
   } catch (error) {

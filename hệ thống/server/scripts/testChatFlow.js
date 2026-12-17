@@ -9,6 +9,7 @@ const mongoose = require('mongoose');
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const connectDB = require('../config/db');
+const { getJwtSecret } = require('../config/jwt');
 const errorHandler = require('../middlewares/errorHandler');
 const Appointment = require('../models/Appointment');
 const User = require('../models/User');
@@ -64,7 +65,7 @@ const run = async () => {
       .lean();
     assert(patients.length >= 2, 'Cần ít nhất 2 tài khoản bệnh nhân đang hoạt động trong CSDL để test.');
 
-    const secret = process.env.JWT_SECRET || 'medcare_super_secret_jwt_key_2026_vibecoding';
+    const secret = getJwtSecret();
     const signPatientToken = (patient) =>
       jwt.sign(
         { id: patient._id, email: patient.email, role: patient.role, fullName: patient.fullName },

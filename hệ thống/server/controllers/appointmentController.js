@@ -2,14 +2,15 @@ const Appointment = require('../models/Appointment');
 const DoctorProfile = require('../models/DoctorProfile');
 const User = require('../models/User');
 const Specialty = require('../models/Specialty');
-const { ACTIVE_STATUSES, INDEX_NAME, normalizeSlot, validSlot, validDate } = require('../services/slotPolicy');
-
-
-const isSafeIndex = (index) =>
-  index.name === INDEX_NAME &&
-  index.unique === true &&
-  JSON.stringify(index.key) === JSON.stringify({ doctorId: 1, date: 1, timeSlot: 1 }) &&
-  JSON.stringify(index.partialFilterExpression?.status?.$in) === JSON.stringify(ACTIVE_STATUSES);
+const {
+  ACTIVE_STATUSES,
+  INDEX_NAME,
+  normalizeSlot,
+  validSlot,
+  validDate,
+  isSafeIndex,
+  ensureSafeAppointmentIndex
+} = require('../services/slotPolicy');
 
 
 
@@ -215,7 +216,24 @@ exports.holdSlot = async (req, res, next) => {
     }
 
 
-    const indexes = await Appointment.collection.indexes();
+    let indexes = [];
+    try {
+      indexes = await Appointment.collection.indexes();
+    } catch (indexError) {
+      if (indexError?.code !== 26 && indexError?.codeName !== 'NamespaceNotFound') {
+        throw indexError;
+      }
+    }
+
+    if (!indexes.some(isSafeIndex)) {
+      try {
+        await ensureSafeAppointmentIndex(Appointment);
+        indexes = await Appointment.collection.indexes();
+      } catch {
+        // Giữ lớp bảo vệ 503 bên dưới nếu CSDL không cho tạo chỉ mục
+      }
+    }
+
     if (!indexes.some(isSafeIndex)) {
       return res.status(503).json({
         success: false,
