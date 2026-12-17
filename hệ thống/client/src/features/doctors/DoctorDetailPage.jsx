@@ -432,8 +432,8 @@ const DoctorDetailPage = () => {
                       {rev.patientId?.fullName || 'Bệnh nhân MedCare'}
                     </span>
                     <div className="flex text-amber-400">
-                      {[...Array(rev.rating || 5)].map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-amber-400" />
+                      {[1, 2, 3, 4, 5].slice(0, rev.rating || 5).map((star) => (
+                        <Star key={`${rev._id}-star-${star}`} className="w-3.5 h-3.5 fill-amber-400" />
                       ))}
                     </div>
                   </div>
@@ -457,8 +457,8 @@ const DoctorDetailPage = () => {
 
           <div className="space-y-3">
             {doctor.workingHours && doctor.workingHours.length > 0 ? (
-              doctor.workingHours.map((wh, idx) => (
-                <div key={idx} className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs space-y-1.5">
+              doctor.workingHours.map((wh) => (
+                <div key={wh._id || wh.dayOfWeek} className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs space-y-1.5">
                   <div className="flex justify-between font-bold text-primary-700 dark:text-primary-300">
                     <span>{DAY_NAMES[wh.dayOfWeek] || `Thứ ${wh.dayOfWeek + 1}`}</span>
                     <span className="text-[11px] bg-primary-50 dark:bg-primary-950 px-2 py-0.5 rounded text-primary-700 dark:text-primary-300">
@@ -466,17 +466,17 @@ const DoctorDetailPage = () => {
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1.5 pt-1">
-                    {wh.slots?.map((slot, sIdx) =>
+                    {wh.slots?.map((slot) =>
                       staffUser ? (
                         <span
-                          key={sIdx}
+                          key={`${wh.dayOfWeek}-${slot}`}
                           className="px-2 py-1 rounded-lg bg-stone-100 dark:bg-slate-700 text-stone-700 dark:text-slate-200 font-mono text-[11px]"
                         >
                           {slot}
                         </span>
                       ) : (
                         <button
-                          key={sIdx}
+                          key={`${wh.dayOfWeek}-${slot}`}
                           type="button"
                           onClick={() => handleSelectScheduleSlot(wh.dayOfWeek, slot)}
                           title={`Đặt lịch ${DAY_NAMES[wh.dayOfWeek] || ''} lúc ${slot}`}

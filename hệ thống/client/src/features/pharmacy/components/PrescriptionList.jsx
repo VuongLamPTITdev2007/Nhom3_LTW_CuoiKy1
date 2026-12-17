@@ -105,8 +105,8 @@ const PrescriptionList = ({ prescriptions, loading, error, onRetry, canDispense,
             </div>
 
             <div className="space-y-1.5 text-sm">
-              {item.items.map((med, i) => (
-                <div key={i} className="flex flex-col sm:flex-row sm:justify-between gap-1 text-slate-700 dark:text-slate-300">
+              {item.items.map((med) => (
+                <div key={med._id || `${med.medicineId || med.medicineName}-${med.dosage}-${med.quantity}`} className="flex flex-col sm:flex-row sm:justify-between gap-1 text-slate-700 dark:text-slate-300">
                   <span>{med.medicineName} ({med.quantity} {med.unit}) — {med.dosage}</span>
                   <span className="font-semibold text-primary-600 dark:text-primary-400 shrink-0">{med.subTotal.toLocaleString('vi-VN')} đ</span>
                 </div>

@@ -42,6 +42,12 @@ const DoctorWorkspacePage = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
+  const nextImageIdRef = useRef(1);
+  const createImageEntry = useCallback((url) => {
+    const id = `attached-img-${nextImageIdRef.current}`;
+    nextImageIdRef.current += 1;
+    return { id, url };
+  }, []);
 
 
   const [patients, setPatients] = useState([]);
@@ -151,7 +157,9 @@ const DoctorWorkspacePage = () => {
           setDiagnosis(rec.diagnosis || '');
           setMedicalHistory(rec.medicalHistory || DEFAULT_MEDICAL_HISTORY);
           setClinicalNotes(rec.clinicalNotes || '');
-          setAttachedImages(Array.isArray(rec.attachedImages) ? rec.attachedImages : []);
+          setAttachedImages(
+            Array.isArray(rec.attachedImages) ? rec.attachedImages.map((url) => createImageEntry(url)) : []
+          );
         }
       } catch (err) {
         if (isMounted) {
@@ -179,7 +187,7 @@ const DoctorWorkspacePage = () => {
     return () => {
       isMounted = false;
     };
-  }, [activePatient?._id, activePatient?.appointmentId, activePatient?.hasMedicalRecord]);
+  }, [activePatient?._id, activePatient?.appointmentId, activePatient?.hasMedicalRecord, createImageEntry]);
 
   const handleSelectPatient = (patient) => {
     setActivePatient(patient);
@@ -282,7 +290,7 @@ const DoctorWorkspacePage = () => {
       diagnosis: diagnosis.trim(),
       medicalHistory: medicalHistory.trim() || DEFAULT_MEDICAL_HISTORY,
       clinicalNotes: clinicalNotes.trim(),
-      attachedImages
+      attachedImages: attachedImages.map((img) => img.url)
     };
 
     try {
@@ -416,7 +424,7 @@ const DoctorWorkspacePage = () => {
     const reader = new FileReader();
     reader.onloadend = () => {
       if (typeof reader.result === 'string') {
-        setAttachedImages((prev) => [...prev, reader.result]);
+        setAttachedImages((prev) => [...prev, createImageEntry(reader.result)]);
         setStatusMessage(null);
       }
     };
@@ -427,13 +435,13 @@ const DoctorWorkspacePage = () => {
   const handleAddImageUrl = (e) => {
     e.preventDefault();
     if (newImageUrl.trim()) {
-      setAttachedImages((prev) => [...prev, newImageUrl.trim()]);
+      setAttachedImages((prev) => [...prev, createImageEntry(newImageUrl.trim())]);
       setNewImageUrl('');
     }
   };
 
-  const handleRemoveImage = (index) => {
-    setAttachedImages((prev) => prev.filter((_, i) => i !== index));
+  const handleRemoveImage = (imageId) => {
+    setAttachedImages((prev) => prev.filter((item) => item.id !== imageId));
   };
 
 
@@ -735,14 +743,14 @@ const DoctorWorkspacePage = () => {
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         {attachedImages.map((img, idx) => (
                           <div
-                            key={idx}
+                            key={img.id}
                             className="relative group rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 h-24 bg-slate-100 dark:bg-slate-900"
                           >
-                            <img src={img} alt={`Kết quả ${idx + 1}`} className="w-full h-full object-cover" />
+                            <img src={img.url} alt={`Kết quả ${idx + 1}`} className="w-full h-full object-cover" />
                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
                               <button
                                 type="button"
-                                onClick={() => setPreviewImage(img)}
+                                onClick={() => setPreviewImage(img.url)}
                                 className="p-1.5 bg-white/90 text-slate-800 rounded-md hover:bg-white"
                                 title="Xem phóng to"
                               >
@@ -750,7 +758,7 @@ const DoctorWorkspacePage = () => {
                               </button>
                               <button
                                 type="button"
-                                onClick={() => handleRemoveImage(idx)}
+                                onClick={() => handleRemoveImage(img.id)}
                                 className="p-1.5 bg-red-600 text-white rounded-md hover:bg-red-700"
                                 title="Xóa ảnh"
                               >

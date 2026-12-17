@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Pill, Plus, Trash2, CheckCircle2, AlertCircle } from 'lucide-react';
 import Button from '../../../components/common/Button';
 import { fetchPatientMedicalRecords } from '../pharmacyApi';
@@ -27,6 +27,13 @@ const PrescriptionBuilder = ({
     () => medicines.filter((m) => m.stockQuantity > 0),
     [medicines]
   );
+
+  const nextRowIdRef = useRef(1);
+  const createRowId = useCallback(() => {
+    const id = `rx-row-${nextRowIdRef.current}`;
+    nextRowIdRef.current += 1;
+    return id;
+  }, []);
 
   const [patientId, setPatientId] = useState(initialPatientId);
   const [recordId, setRecordId] = useState(initialRecordId);
@@ -119,9 +126,9 @@ const PrescriptionBuilder = ({
   useEffect(() => {
     if (items.length === 0 && availableMedicines.length > 0) {
       const first = availableMedicines[0];
-      setItems([{ medicineId: first._id, quantity: 1, dosage: first.usageInstructions || 'Sáng 1 viên, tối 1 viên' }]);
+      setItems([{ rowId: createRowId(), medicineId: first._id, quantity: 1, dosage: first.usageInstructions || 'Sáng 1 viên, tối 1 viên' }]);
     }
-  }, [availableMedicines, items.length]);
+  }, [availableMedicines, items.length, createRowId]);
 
   const totalAmount = useMemo(() => {
     return items.reduce((sum, item) => {
@@ -135,18 +142,18 @@ const PrescriptionBuilder = ({
     const first = availableMedicines[0];
     setItems((prev) => [
       ...prev,
-      { medicineId: first._id, quantity: 1, dosage: first.usageInstructions || '1 viên / lần' }
+      { rowId: createRowId(), medicineId: first._id, quantity: 1, dosage: first.usageInstructions || '1 viên / lần' }
     ]);
   };
 
-  const handleRemoveRow = (index) => {
-    setItems((prev) => prev.filter((_, i) => i !== index));
+  const handleRemoveRow = (rowId) => {
+    setItems((prev) => prev.filter((item) => item.rowId !== rowId));
   };
 
-  const handleItemChange = (index, field, value) => {
+  const handleItemChange = (rowId, field, value) => {
     setItems((prev) =>
-      prev.map((item, i) => {
-        if (i !== index) return item;
+      prev.map((item) => {
+        if (item.rowId !== rowId) return item;
         if (field === 'medicineId') {
           const med = medicines.find((m) => m._id === value);
           return { ...item, medicineId: value, dosage: med?.usageInstructions || item.dosage };
@@ -198,7 +205,7 @@ const PrescriptionBuilder = ({
       setRecordId('');
       await loadUnprescribedRecords(patientId);
       const first = availableMedicines[0];
-      setItems(first ? [{ medicineId: first._id, quantity: 1, dosage: first.usageInstructions || 'Sáng 1 viên, tối 1 viên' }] : []);
+      setItems(first ? [{ rowId: createRowId(), medicineId: first._id, quantity: 1, dosage: first.usageInstructions || 'Sáng 1 viên, tối 1 viên' }] : []);
     } catch (err) {
       setMessage({ type: 'error', text: err.message || 'Không thể lưu đơn thuốc!' });
     } finally {
@@ -293,15 +300,15 @@ const PrescriptionBuilder = ({
         <p className="py-8 text-center text-sm text-slate-500">Kho hiện chưa có thuốc còn tồn kho để kê đơn.</p>
       ) : (
         <div className="space-y-3">
-          {items.map((item, index) => {
+          {items.map((item) => {
             const med = medicines.find((m) => m._id === item.medicineId);
             const overStock = med && item.quantity > med.stockQuantity;
             return (
-              <div key={index} className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/40 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+              <div key={item.rowId} className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/40 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
                 <div className="md:col-span-4">
                   <select
                     value={item.medicineId}
-                    onChange={(e) => handleItemChange(index, 'medicineId', e.target.value)}
+                    onChange={(e) => handleItemChange(item.rowId, 'medicineId', e.target.value)}
                     className="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100"
                   >
                     {availableMedicines.map((m) => (
@@ -316,7 +323,7 @@ const PrescriptionBuilder = ({
                   <input
                     type="text"
                     value={item.dosage}
-                    onChange={(e) => handleItemChange(index, 'dosage', e.target.value)}
+                    onChange={(e) => handleItemChange(item.rowId, 'dosage', e.target.value)}
                     placeholder="Liều dùng..."
                     className="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100"
                   />
@@ -327,7 +334,7 @@ const PrescriptionBuilder = ({
                     type="number"
                     min="1"
                     value={item.quantity}
-                    onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
+                    onChange={(e) => handleItemChange(item.rowId, 'quantity', e.target.value)}
                     className={`w-full px-2.5 py-1.5 text-sm text-center font-semibold rounded-lg border bg-white dark:bg-slate-800 ${overStock ? 'border-red-500 text-red-600' : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100'}`}
                   />
                   {overStock && <span className="block text-[11px] text-red-500 mt-0.5">Vượt tồn kho</span>}
@@ -337,7 +344,7 @@ const PrescriptionBuilder = ({
                   <span className="font-mono text-sm font-semibold text-primary-600 dark:text-primary-400">
                     {((med?.price || 0) * item.quantity).toLocaleString('vi-VN')} đ
                   </span>
-                  <button type="button" onClick={() => handleRemoveRow(index)} className="p-1 text-slate-400 hover:text-red-500" title="Xóa thuốc">
+                  <button type="button" onClick={() => handleRemoveRow(item.rowId)} className="p-1 text-slate-400 hover:text-red-500" title="Xóa thuốc">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>

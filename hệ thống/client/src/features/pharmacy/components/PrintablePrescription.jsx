@@ -43,9 +43,9 @@ const PrintablePrescription = ({ prescription, onClose }) => {
               </tr>
             </thead>
             <tbody>
-              {prescription.items.map((med, i) => (
-                <tr key={i}>
-                  <td className="border border-black px-2 py-1.5 text-center">{i + 1}</td>
+              {prescription.items.map((med, rowIdx) => (
+                <tr key={med._id || `${med.medicineId || med.medicineName}-${med.dosage}-${med.quantity}`}>
+                  <td className="border border-black px-2 py-1.5 text-center">{rowIdx + 1}</td>
                   <td className="border border-black px-2 py-1.5">
                     <p className="font-semibold">{med.medicineName}</p>
                     <p className="italic">{med.dosage}</p>

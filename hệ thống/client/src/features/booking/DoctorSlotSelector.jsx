@@ -218,7 +218,7 @@ const DoctorSlotSelector = () => {
           </div>
         ) : slotsData?.slots && slotsData.slots.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-            {slotsData.slots.map((slot, index) => {
+            {slotsData.slots.map((slot) => {
               const isSelected = selectedSlot === slot.time;
               const isHolding = slot.status === 'holding';
               const isBooked = slot.isBooked;
@@ -227,7 +227,7 @@ const DoctorSlotSelector = () => {
 
               return (
                 <button
-                  key={index}
+                  key={slot.time}
                   type="button"
                   disabled={isDisabled}
                   onClick={() => handleSlotClick(slot)}

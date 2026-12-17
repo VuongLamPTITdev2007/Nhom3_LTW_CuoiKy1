@@ -115,9 +115,9 @@ const QuestionCard = ({ question, onLike, onOpenDetail, onDelete, currentUser })
       
       {tags && tags.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
-          {tags.map((tag, idx) => (
+          {[...new Set(tags)].map((tag) => (
             <span
-              key={idx}
+              key={`${_id || id}-tag-${tag}`}
               className="inline-flex items-center text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-400"
             >
               <Tag className="w-3 h-3 mr-1 text-slate-400" />

@@ -74,6 +74,12 @@ const ChatSession = ({ user, isAuthenticated }) => {
   const [selectionContext, setSelectionContext] = useState(null);
   const activeSearch = useMemo(() => messages.findLast((item) => item.searchId || item.closesSearch), [messages]);
   const sessionRequest = useRef(null);
+  const nextMessageIdRef = useRef(1);
+  const appendMessage = (message) => {
+    const id = `chat-msg-${nextMessageIdRef.current}`;
+    nextMessageIdRef.current += 1;
+    setMessages((current) => [...current, { ...message, id }]);
+  };
   useEffect(() => {
     const controller = new AbortController();
     sessionRequest.current = controller;
@@ -101,7 +107,7 @@ const ChatSession = ({ user, isAuthenticated }) => {
     }
     if (signal.aborted) return;
     returnToSearch();
-    setMessages((current) => [...current, { ...message, role: 'assistant', localOnly: true }]);
+    appendMessage({ ...message, role: 'assistant', localOnly: true });
   };
 
   const createHold = async (booking) => {
@@ -120,16 +126,16 @@ const ChatSession = ({ user, isAuthenticated }) => {
       }
       if (response.selectionExpired) {
         returnToSearch();
-        setMessages((current) => [...current, {
+        appendMessage({
           role: 'assistant', content: response.message || 'Lựa chọn đã hết hạn. Bạn hãy tra lịch lại.', closesSearch: true, localOnly: true
-        }]);
+        });
         return;
       }
       dispatch(selectDoctor({ id: booking.option.doctorId, doctorId: booking.option.doctorId, name: booking.option.doctorName, specialty: booking.option.specialty, fee: booking.option.fee }));
       dispatch(selectDate(booking.option.date)); dispatch(selectSlot(booking.option.timeSlot));
       dispatch(setPatientInfo({ fullName: user.fullName, phone: booking.phone, email: user.email || '', symptoms: booking.symptoms }));
       dispatch(setHoldingInfo({ ...response.data, paymentMode: 'vietqr' })); dispatch(setStep(3));
-      setMessages((current) => [...current, { role: 'assistant', content: 'Đã giữ chỗ thành công. Vui lòng quét mã VietQR chuyển khoản cọc và xác nhận đặt lịch khám.', localOnly: true }]);
+      appendMessage({ role: 'assistant', content: 'Đã giữ chỗ thành công. Vui lòng quét mã VietQR chuyển khoản cọc và xác nhận đặt lịch khám.', localOnly: true });
       setPendingBooking(null); setPhase('chat'); setOpen(false); navigate('/booking');
     } catch (err) {
       setError(`${err.message} Bạn có thể thử lại hoặc chọn lịch khác.`);
@@ -147,7 +153,7 @@ const ChatSession = ({ user, isAuthenticated }) => {
       const { option, holdToken } = data;
       setSelectionContext({ searchId: item.searchId, doctorId: option.doctorId });
       setPendingBooking({ option, searchId: item.searchId, optionId, holdToken }); setPhase('symptoms'); setInput('');
-      setMessages((current) => [...current, { role: 'assistant', content: `Bạn chọn ${option.doctorName}, ${option.date} lúc ${option.timeSlot}. Bạn cho mình biết lý do khám hoặc triệu chứng nhé. Thông tin này sẽ được gửi trực tiếp đến hệ thống đặt lịch.`, localOnly: true }]);
+      appendMessage({ role: 'assistant', content: `Bạn chọn ${option.doctorName}, ${option.date} lúc ${option.timeSlot}. Bạn cho mình biết lý do khám hoặc triệu chứng nhé. Thông tin này sẽ được gửi trực tiếp đến hệ thống đặt lịch.`, localOnly: true });
     } catch (err) { setError(err.message); }
   };
 
@@ -156,24 +162,24 @@ const ChatSession = ({ user, isAuthenticated }) => {
     if (!content || busy) return;
     if (phase === 'symptoms') {
       if (content.length > 500) { setError('Lý do khám tối đa 500 ký tự.'); return; }
-      setMessages((current) => [...current, { role: 'user', content, localOnly: true }]);
+      appendMessage({ role: 'user', content, localOnly: true });
       setInput(''); setError('');
       const booking = { ...pendingBooking, symptoms: content };
       if (!/^(0[35789])\d{8}$/.test(String(user?.phone || '').trim())) {
         setPendingBooking(booking); setPhase('phone');
-        setMessages((current) => [...current, { role: 'assistant', content: 'Bạn cho mình số điện thoại liên hệ 10 chữ số để hoàn tất giữ chỗ nhé.', localOnly: true }]);
+        appendMessage({ role: 'assistant', content: 'Bạn cho mình số điện thoại liên hệ 10 chữ số để hoàn tất giữ chỗ nhé.', localOnly: true });
       } else { await createHold({ ...booking, phone: user.phone.trim() }); }
       return;
     }
     if (phase === 'phone') {
       if (!/^(0[35789])\d{8}$/.test(content)) { setError('Vui lòng nhập số điện thoại hợp lệ gồm 10 chữ số.'); return; }
-      setMessages((current) => [...current, { role: 'user', content: 'Đã cung cấp số điện thoại liên hệ.', localOnly: true }]);
+      appendMessage({ role: 'user', content: 'Đã cung cấp số điện thoại liên hệ.', localOnly: true });
       setInput(''); setError(''); await createHold({ ...pendingBooking, phone: content }); return;
     }
     if (phase === 'holdError') return;
     const history = messages.filter((item) => !item.localOnly).slice(-8).map(({ role, content: body }) => ({ role, content: body }));
     const context = selectionContext?.searchId === activeSearch?.searchId ? selectionContext : null;
-    setMessages((current) => [...current, { role: 'user', content }]);
+    appendMessage({ role: 'user', content });
     setInput(''); setError(''); setBusy(true); setRetryText('');
     try {
       const response = await axiosClient.post('/chat/messages', {
@@ -186,12 +192,12 @@ const ChatSession = ({ user, isAuthenticated }) => {
           await confirmChoice(activeSearch, match.optionId);
         } else {
           setSelectionContext(activeSearch ? { searchId: activeSearch.searchId, criteria: match.criteria, doctorId: match.doctorId || context?.doctorId } : null);
-          setMessages((current) => [...current, { role: 'assistant', content: match.reply }]);
+          appendMessage({ role: 'assistant', content: match.reply });
         }
         return;
       }
       setSelectionContext(searchId || !context ? null : { searchId: context.searchId, doctorId: context.doctorId });
-      setMessages((current) => [...current, { role: 'assistant', content: reply, options, nextPage, searchId, searchFilters }]);
+      appendMessage({ role: 'assistant', content: reply, options, nextPage, searchId, searchFilters });
     } catch (err) { setError(err.message); setRetryText(content); }
     finally { setBusy(false); }
   };
@@ -248,7 +254,7 @@ const ChatSession = ({ user, isAuthenticated }) => {
       <header className="flex items-center justify-between border-b border-primary-800 bg-primary-900 text-white p-4"><div><strong className="font-serif text-base">Trợ lý MedCare</strong><p className="text-xs text-primary-200">Tra cứu bác sĩ và lịch khám nhanh</p></div><button type="button" onClick={() => setOpen(false)} aria-label="Đóng trợ lý" className="text-primary-200 hover:text-white"><X className="w-5 h-5" /></button></header>
       <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
         <p className="text-sm text-stone-700 dark:text-slate-200">Chào bạn! Tôi là trợ lý MedCare, tôi có thể giúp bạn tìm bác sĩ và khung giờ khám phù hợp.</p>
-        {messages.map((item, index) => <div key={index} className={`rounded-xl p-3 text-sm ${item.role === 'user' ? 'ml-6 bg-primary-600 text-white' : 'mr-6 bg-slate-100 dark:bg-slate-700'}`}>
+        {messages.map((item) => <div key={item.id} className={`rounded-xl p-3 text-sm ${item.role === 'user' ? 'ml-6 bg-primary-600 text-white' : 'mr-6 bg-slate-100 dark:bg-slate-700'}`}>
           <p className="whitespace-pre-wrap">{item.content}</p>
           {item.options?.length > 0 && <ChatAvailabilityResults item={item} active={item.searchId === activeSearch?.searchId} onChoose={choose} onLoadMore={loadMore} loading={loadingPage === item} busy={busy} canLoadMore={!busy && phase === 'chat'} />}
         </div>)}
