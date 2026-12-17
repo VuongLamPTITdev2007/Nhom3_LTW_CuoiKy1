@@ -44,9 +44,11 @@ const QuestionCard = ({ question, onLike, onOpenDetail, onDelete, currentUser })
 
   const currentUserId = currentUser?.id || currentUser?._id;
   const authorUserId = typeof authorId === 'object' ? (authorId?._id || authorId?.id) : authorId;
-  const isOwner = Boolean(currentUserId && authorUserId && currentUserId.toString() === authorUserId.toString());
+  const isOwner = typeof question.isOwner === 'boolean'
+    ? question.isOwner
+    : Boolean(currentUserId && authorUserId && currentUserId.toString() === authorUserId.toString());
   const isAdmin = currentUser?.role === 'admin';
-  const canDelete = isOwner || isAdmin;
+  const canDelete = typeof question.canDelete === 'boolean' ? question.canDelete : (isOwner || isAdmin);
 
   const commentCount = comments.length || (formattedDoctorAnswer ? 1 : 0);
 

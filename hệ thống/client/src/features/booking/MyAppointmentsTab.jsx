@@ -68,13 +68,14 @@ const MyAppointmentsTab = ({ onStartBookingNew, onContinueHold }) => {
   }, [isAuthenticated]);
 
   const handleContinuePayment = (appt) => {
-    const bookingCode = appt._id.slice(-6).toUpperCase();
+    const bookingCode = appt.bookingCode || appt._id.slice(-6).toUpperCase();
     const expiresAtMs = appt.holdingExpiresAt
       ? new Date(appt.holdingExpiresAt).getTime()
       : Date.now() + 300000;
     const secondsRemaining = Math.max(1, Math.floor((expiresAtMs - Date.now()) / 1000));
     const depositAmount = appt.depositAmount || 50000;
-    const vietQrUrl = `https://img.vietqr.io/image/MB-010120073369-compact2.png?amount=${depositAmount}&addInfo=MEDCARE%20${bookingCode}&accountName=NGUYEN%20BINH%20MINH`;
+    const paymentInfo = appt.paymentInfo || null;
+    const vietQrUrl = appt.vietQrUrl || paymentInfo?.vietQrUrl || '';
 
     dispatch(
       selectDoctor({
@@ -105,6 +106,7 @@ const MyAppointmentsTab = ({ onStartBookingNew, onContinueHold }) => {
         secondsRemaining,
         depositAmount,
         vietQrUrl,
+        paymentInfo,
         appointment: appt
       })
     );

@@ -232,13 +232,14 @@ const ChatSession = ({ user, isAuthenticated }) => {
     catch (err) { setError(err.message); } finally { setBusy(false); }
   };
   const resume = (hold) => {
-    const bookingCode = String(hold._id || '').slice(-6).toUpperCase();
+    const bookingCode = hold.bookingCode || String(hold._id || '').slice(-6).toUpperCase();
     const depositAmount = hold.depositAmount || 50000;
-    const vietQrUrl = `https://img.vietqr.io/image/MB-010120073369-compact2.png?amount=${depositAmount}&addInfo=MEDCARE%20${bookingCode}&accountName=NGUYEN%20BINH%20MINH`;
+    const paymentInfo = hold.paymentInfo || null;
+    const vietQrUrl = hold.vietQrUrl || paymentInfo?.vietQrUrl || '';
     dispatch(selectDoctor({ id: hold.doctorId?._id, doctorId: hold.doctorId?._id, name: hold.doctorId?.fullName, specialty: hold.doctorProfileId?.specialtyId?.name, fee: hold.fee }));
     dispatch(selectDate(hold.date)); dispatch(selectSlot(hold.timeSlot));
     dispatch(setPatientInfo({ fullName: hold.patientName, phone: hold.patientPhone }));
-    dispatch(setHoldingInfo({ appointmentId: hold._id, bookingCode, holdingExpiresAt: hold.holdingExpiresAt, depositAmount, vietQrUrl, paymentMode: 'vietqr' }));
+    dispatch(setHoldingInfo({ appointmentId: hold._id, bookingCode, holdingExpiresAt: hold.holdingExpiresAt, depositAmount, vietQrUrl, paymentInfo, paymentMode: 'vietqr' }));
     dispatch(setStep(3)); setOpen(false); navigate('/booking');
   };
   return <>

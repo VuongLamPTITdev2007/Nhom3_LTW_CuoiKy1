@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { verifyToken } = require('../middlewares/auth');
+const { verifyToken, optionalVerifyToken } = require('../middlewares/auth');
 const {
   getDiscussions,
   getDiscussionById,
@@ -25,7 +25,7 @@ router.get('/reviews/doctor/:doctorId', getDoctorReviewsById);
 
 
 router.route('/')
-  .get(getDiscussions)
+  .get(optionalVerifyToken, getDiscussions)
   .post(verifyToken, createDiscussion);
 
 
@@ -33,7 +33,7 @@ router.post('/:id/comments', verifyToken, addComment);
 router.patch('/:id/like', verifyToken, toggleLike);
 
 router.route('/:id')
-  .get(getDiscussionById)
+  .get(optionalVerifyToken, getDiscussionById)
   .delete(verifyToken, deleteDiscussion);
 
 module.exports = router;

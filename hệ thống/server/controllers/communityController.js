@@ -9,6 +9,30 @@ const User = require('../models/User');
 
 const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+const formatDiscussion = (doc, currentUser = null) => {
+  const item = typeof doc.toObject === 'function' ? doc.toObject() : { ...doc };
+  const rawAuthorId = item.authorId?._id || item.authorId || null;
+  const isOwner = Boolean(
+    currentUser?.id &&
+    rawAuthorId &&
+    String(rawAuthorId) === String(currentUser.id)
+  );
+  const canDelete = isOwner || currentUser?.role === 'admin';
+  const isAnonymous = Boolean(item.isAnonymous);
+
+  return {
+    ...item,
+    authorId: isAnonymous ? null : item.authorId,
+    author: isAnonymous ? 'Người dùng ẩn danh' : (item.authorId?.fullName || 'Người dùng'),
+    authorRole: isAnonymous ? 'patient' : (item.authorId?.role || 'patient'),
+    authorAvatar: isAnonymous ? null : (item.authorId?.avatar || null),
+    isOwner,
+    canDelete,
+    likesCount: Array.isArray(item.likes) ? item.likes.length : 0,
+    commentsCount: Array.isArray(item.comments) ? item.comments.length : 0
+  };
+};
+
 
 
 
@@ -55,17 +79,7 @@ exports.getDiscussions = async (req, res, next) => {
     const totalPages = Math.ceil(total / limitNum) || 1;
 
 
-    const formattedDiscussions = discussions.map((doc) => {
-      const item = doc.toObject();
-      return {
-        ...item,
-        author: item.isAnonymous ? 'Người dùng ẩn danh' : (item.authorId?.fullName || 'Người dùng'),
-        authorRole: item.isAnonymous ? 'patient' : (item.authorId?.role || 'patient'),
-        authorAvatar: item.isAnonymous ? null : item.authorId?.avatar,
-        likesCount: item.likes ? item.likes.length : 0,
-        commentsCount: item.comments ? item.comments.length : 0
-      };
-    });
+    const formattedDiscussions = discussions.map((doc) => formatDiscussion(doc, req.user));
 
     res.status(200).json({
       success: true,
@@ -100,17 +114,9 @@ exports.getDiscussionById = async (req, res, next) => {
     discussion.views = (discussion.views || 0) + 1;
     await discussion.save();
 
-    const item = discussion.toObject();
-
     res.status(200).json({
       success: true,
-      discussion: {
-        ...item,
-        author: item.isAnonymous ? 'Người dùng ẩn danh' : (item.authorId?.fullName || 'Người dùng'),
-        authorRole: item.isAnonymous ? 'patient' : (item.authorId?.role || 'patient'),
-        authorAvatar: item.isAnonymous ? null : item.authorId?.avatar,
-        likesCount: item.likes ? item.likes.length : 0
-      }
+      discussion: formatDiscussion(discussion, req.user)
     });
   } catch (error) {
     next(error);
@@ -151,19 +157,10 @@ exports.createDiscussion = async (req, res, next) => {
     const populatedDiscussion = await Discussion.findById(newDiscussion._id)
       .populate('authorId', 'fullName role avatar');
 
-    const item = populatedDiscussion.toObject();
-
     res.status(201).json({
       success: true,
       message: 'Gửi câu hỏi tư vấn y khoa thành công!',
-      discussion: {
-        ...item,
-        author: item.isAnonymous ? 'Người dùng ẩn danh' : (item.authorId?.fullName || 'Người dùng'),
-        authorRole: item.isAnonymous ? 'patient' : (item.authorId?.role || 'patient'),
-        authorAvatar: item.isAnonymous ? null : item.authorId?.avatar,
-        likesCount: 0,
-        commentsCount: 0
-      }
+      discussion: formatDiscussion(populatedDiscussion, req.user)
     });
   } catch (error) {
     next(error);

@@ -57,9 +57,17 @@ const HoldPaymentStep = () => {
   }, []);
 
   const bookingCode = holdingInfo?.bookingCode || holdingInfo?.appointmentId?.slice(-6).toUpperCase() || 'MED2026';
+  const paymentInfo = holdingInfo?.paymentInfo || {};
+  const bankId = paymentInfo.bankId || 'MB';
+  const bankName = paymentInfo.bankName || 'MB Bank (Quân Đội)';
+  const accountNo = paymentInfo.accountNo || '0000000000';
+  const accountName = paymentInfo.accountName || 'MEDCARE CLINIC';
+  const transferContent = paymentInfo.transferContent || `MEDCARE ${bookingCode}`;
+  const effectiveDepositAmount = Number(holdingInfo?.depositAmount ?? paymentInfo.depositAmount ?? depositAmount);
   const qrUrl =
     holdingInfo?.vietQrUrl ||
-    `https://img.vietqr.io/image/MB-010120073369-compact2.png?amount=${Number(holdingInfo?.depositAmount ?? depositAmount)}&addInfo=MEDCARE%20${bookingCode}&accountName=NGUYEN%20BINH%20MINH`;
+    paymentInfo.vietQrUrl ||
+    `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accountNo)}-compact2.png?amount=${effectiveDepositAmount}&addInfo=${encodeURIComponent(transferContent)}&accountName=${encodeURIComponent(accountName)}`;
 
   const copyToClipboard = (text) => {
     navigator.clipboard.writeText(text);
@@ -224,15 +232,15 @@ const HoldPaymentStep = () => {
             <div className="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl space-y-2 border border-slate-100 dark:border-slate-800">
               <div className="flex justify-between items-center text-xs">
                 <span className="text-slate-500">Ngân hàng thụ hưởng:</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200">MB Bank (Quân Đội)</span>
+                <span className="font-bold text-slate-800 dark:text-slate-200">{bankName}</span>
               </div>
               <div className="flex justify-between items-center text-xs">
                 <span className="text-slate-500">Số tài khoản:</span>
                 <div className="flex items-center space-x-1.5 font-mono font-bold text-slate-800 dark:text-slate-200">
-                  <span>010120073369</span>
+                  <span>{accountNo}</span>
                   <button
                     type="button"
-                    onClick={() => copyToClipboard('010120073369')}
+                    onClick={() => copyToClipboard(accountNo)}
                     className="text-primary-600 hover:text-primary-700"
                     title="Sao chép STK"
                   >
@@ -242,21 +250,21 @@ const HoldPaymentStep = () => {
               </div>
               <div className="flex justify-between items-center text-xs">
                 <span className="text-slate-500">Chủ tài khoản:</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200">NGUYEN BINH MINH</span>
+                <span className="font-bold text-slate-800 dark:text-slate-200">{accountName}</span>
               </div>
               <div className="flex justify-between items-center text-xs">
                 <span className="text-slate-500">Số tiền cọc giữ chỗ:</span>
                 <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">
-                  {Number(depositAmount).toLocaleString('vi-VN')} VNĐ
+                  {effectiveDepositAmount.toLocaleString('vi-VN')} VNĐ
                 </span>
               </div>
               <div className="flex justify-between items-center text-xs">
                 <span className="text-slate-500">Nội dung chuyển khoản:</span>
                 <div className="flex items-center space-x-1.5 font-mono font-bold text-primary-600">
-                  <span>MEDCARE {bookingCode}</span>
+                  <span>{transferContent}</span>
                   <button
                     type="button"
-                    onClick={() => copyToClipboard(`MEDCARE ${bookingCode}`)}
+                    onClick={() => copyToClipboard(transferContent)}
                     className="text-primary-600 hover:text-primary-700"
                     title="Sao chép nội dung"
                   >

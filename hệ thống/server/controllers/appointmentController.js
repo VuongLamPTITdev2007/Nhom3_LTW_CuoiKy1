@@ -2,6 +2,7 @@ const Appointment = require('../models/Appointment');
 const DoctorProfile = require('../models/DoctorProfile');
 const User = require('../models/User');
 const Specialty = require('../models/Specialty');
+const { buildVietQrPayment } = require('../services/vietQrConfig');
 const {
   ACTIVE_STATUSES,
   INDEX_NAME,
@@ -323,17 +324,20 @@ exports.holdSlot = async (req, res, next) => {
           Math.floor((new Date(existingActive.holdingExpiresAt).getTime() - now.getTime()) / 1000)
         );
 
-        const vietQrUrl = `https://img.vietqr.io/image/MB-010120073369-compact2.png?amount=50000&addInfo=MEDCARE%20${existingActive._id.toString().slice(-6).toUpperCase()}&accountName=NGUYEN%20BINH%20MINH`;
+        const existingBookingCode = existingActive._id.toString().slice(-6).toUpperCase();
+        const paymentInfo = buildVietQrPayment(existingBookingCode, existingActive.depositAmount || 50000);
 
         return res.status(200).json({
           success: true,
           message: 'Bạn hiện đang giữ chỗ khung giờ này. Vui lòng thanh toán cọc trong thời gian còn lại!',
           data: {
             appointmentId: existingActive._id,
+            bookingCode: existingBookingCode,
             holdingExpiresAt: existingActive.holdingExpiresAt,
             secondsRemaining,
             depositAmount: existingActive.depositAmount,
-            vietQrUrl,
+            vietQrUrl: paymentInfo.vietQrUrl,
+            paymentInfo,
             appointment: existingActive
           }
         });
@@ -381,7 +385,7 @@ exports.holdSlot = async (req, res, next) => {
 
 
     const bookingCode = newAppointment._id.toString().slice(-6).toUpperCase();
-    const vietQrUrl = `https://img.vietqr.io/image/MB-010120073369-compact2.png?amount=50000&addInfo=MEDCARE%20${bookingCode}&accountName=NGUYEN%20BINH%20MINH`;
+    const paymentInfo = buildVietQrPayment(bookingCode, newAppointment.depositAmount || 50000);
 
     res.status(201).json({
       success: true,
@@ -392,7 +396,8 @@ exports.holdSlot = async (req, res, next) => {
         holdingExpiresAt,
         secondsRemaining: 300,
         depositAmount: 50000,
-        vietQrUrl,
+        vietQrUrl: paymentInfo.vietQrUrl,
+        paymentInfo,
         appointment: newAppointment
       }
     });
@@ -557,10 +562,27 @@ exports.getMyAppointments = async (req, res, next) => {
       .sort({ createdAt: -1 })
       .lean();
 
+    const enrichedAppointments = appointments.map((appt) => {
+      const bookingCode = String(appt._id).slice(-6).toUpperCase();
+      if (appt.status === 'holding') {
+        const paymentInfo = buildVietQrPayment(bookingCode, appt.depositAmount || 50000);
+        return {
+          ...appt,
+          bookingCode,
+          vietQrUrl: paymentInfo.vietQrUrl,
+          paymentInfo
+        };
+      }
+      return {
+        ...appt,
+        bookingCode
+      };
+    });
+
     res.status(200).json({
       success: true,
-      count: appointments.length,
-      data: appointments
+      count: enrichedAppointments.length,
+      data: enrichedAppointments
     });
   } catch (error) {
     next(error);
