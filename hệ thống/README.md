@@ -42,13 +42,22 @@ MONGO_URI=mongodb://127.0.0.1:27017/medcare_db
 JWT_SECRET=change_me_to_a_strong_random_jwt_secret
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
+VIETQR_BANK_ID=MB
+VIETQR_BANK_NAME=MB Bank (Quân Đội)
+VIETQR_ACCOUNT_NO=0000000000
+VIETQR_ACCOUNT_NAME=MEDCARE CLINIC
 OPENROUTER_API_KEY=
 OPENROUTER_MODEL=openai/gpt-4o-mini
 ```
 
 
-### Bước 3: Khởi chạy dự án & Kiểm thử
-Mở 2 cửa sổ terminal:
+### Bước 3: Nạp dữ liệu mẫu (Seed) & Khởi chạy dự án
+Trước lần chạy đầu tiên trên MongoDB mới, chạy lệnh nạp toàn bộ dữ liệu mẫu (8 chuyên khoa, 8 bác sĩ, kho thuốc, tài khoản demo và chỉ mục chống trùng lịch):
+```bash
+npm run seed
+```
+
+Sau đó mở 2 cửa sổ terminal để chạy ứng dụng:
 ```bash
 # Terminal 1: Chạy Backend Server (Port 5000)
 npm run dev:server
@@ -58,6 +67,9 @@ npm run dev:client
 
 # Chạy kiểm thử tích hợp Booking Engine & Race Condition (TV 2)
 npm run test:booking
+
+# Chạy kiểm thử luồng Trợ lý AI Chatbot đặt lịch (TV 6)
+npm run test:chat
 ```
 Truy cập giao diện tại: **`http://localhost:5173`**
 
